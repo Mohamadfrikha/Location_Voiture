@@ -1,174 +1,173 @@
 {% load static %}
 {% load lucide %}
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Location de Voitures{% endblock %}</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body class="flex flex-col min-h-screen">
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Nos Voitures - Location de Voitures{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="flex flex-col min-h-screen bg-base-100">
     {% include "Voiture/navbar.html" %}
-    
-    
-    <div data-theme="silk"  class="bg-white w-[80%]  items-center justify-center mx-auto ">
-       <div class="container mx-auto px-4 py-8  " >
-        
-    <!-- Nombre de résultats -->
-    <p class="text-gray-500">
-        {{ nb_resultats }} résultat{{ nb_resultats|pluralize }}
-    </p>
-    <form method="get" action="" class="mb-4 flex justify-end gap-2">
-        <select name="marque" class="select " onchange="document.getElementsByName('modele')[0].selectedIndex=0; this.form.submit()">
-        <option disabled selected>Choisir marque</option>
-        {% for marque in liste_marques %}
-        <option {% if marque_id == marque.id|stringformat:'s' %} selected {% endif %} value="{{ marque.id }}" >{{ marque.nom }}</option>
-        {% endfor %}
-        </select>
-        <select name="modele" class="select " >
-        <option disabled selected>Choisir modèle</option>
-        {% for modele in liste_modeles %}
-        <option {% if modele_id == modele.id|stringformat:'s' %} selected{% endif %} value="{{ modele.id }}">{{ modele.nom }}</option>
-        {% endfor %}
-        </select>
-        <button  class="btn btn-primary btn-sm" type="submit">
-        {% lucide "search" size=20 class="text-white" %}
-    </button>
-     </form>
 
-    
+    <main data-theme="silk" class="flex-1 bg-white w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Top bar: count + filters -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <p class="text-gray-600 font-medium">
+          {{ nb_resultats }} résultat{{ nb_resultats|pluralize }}
+        </p>
 
-</div>
-        <!-- JSON pour JS -->
-         {% if page_obj %}
-        <div  >
-    {% for voiture in page_obj %}
-    <div class="card card-side bg-base-100 shadow-sm flex flex-col sm:flex-row mb-4">
-        <!-- Image -->
-        <figure class="sm:w-1/3">
-            <img src="{{ voiture.image.url }}" alt="{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}" class="w-full h-full object-cover rounded-lg"/>
-        </figure>
+        <form method="get" action="" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+          <select
+            name="marque"
+            class="select select-bordered w-full sm:w-48"
+            onchange="document.getElementsByName('modele')[0].selectedIndex=0; this.form.submit()"
+            aria-label="Choisir marque"
+          >
+            <option value="" {% if not marque_id %}selected{% endif %}>Toutes les marques</option>
+            {% for marque in liste_marques %}
+              <option value="{{ marque.id }}" {% if marque_id == marque.id|stringformat:'s' %}selected{% endif %}>
+                {{ marque.nom }}
+              </option>
+            {% endfor %}
+          </select>
 
-        <!-- Contenu -->
-        <div class="card-body sm:w-2/3 flex flex-col justify-between">
-            
-             <div class="flex justify-between items-center w-full mt-1 mb-1">
-                <h2 class="card-title text-lg sm:text-xl lg:text-2xl">
-                {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} ({{ voiture.modele.annee }})
-            </h2>
-              <div class="flex gap-2 items-center" >
-                <a href="{% url 'favori:ajout_favorie' voiture.id %}">
-                  {% if voiture.favorie %}
-                  <!-- Coeur rempli si user a liké -->
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="red"
-                    stroke="red"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="lucide lucide-heart-icon"
-                  >
-                    <path
-                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
-                    />
-                  </svg>
+          <select
+            name="modele"
+            class="select select-bordered w-full sm:w-48"
+            aria-label="Choisir modèle"
+          >
+            <option value="" {% if not modele_id %}selected{% endif %}>Tous les modèles</option>
+            {% for modele in liste_modeles %}
+              <option value="{{ modele.id }}" {% if modele_id == modele.id|stringformat:'s' %}selected{% endif %}>
+                {{ modele.nom }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <button class="btn btn-primary gap-2 w-full sm:w-auto" type="submit">
+            {% lucide "search" size=18 class="text-white" %}
+            <span class="sm:hidden">Filtrer</span>
+          </button>
+        </form>
+      </div>
+
+      {% if page_obj %}
+        <div class="space-y-4">
+          {% for voiture in page_obj %}
+            <div class="card bg-base-100 shadow-md border border-base-200 flex flex-col md:flex-row overflow-hidden">
+              <!-- Image -->
+              <figure class="w-full md:w-1/3 h-56 md:h-auto bg-base-200 shrink-0">
+                {% if voiture.image %}
+                  <img
+                    src="{{ voiture.image.url }}"
+                    alt="{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}"
+                    class="w-full h-full object-cover"
+                  />
+                {% endif %}
+              </figure>
+
+              <!-- Content -->
+              <div class="card-body w-full md:w-2/3 p-4 sm:p-6 flex flex-col justify-between gap-3">
+                <div class="flex justify-between items-start gap-2">
+                  <h2 class="card-title text-lg sm:text-xl lg:text-2xl">
+                    {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} ({{ voiture.modele.annee }})
+                  </h2>
+                  <div class="flex gap-1.5 items-center shrink-0">
+                    <a
+                      href="{% url 'favori:ajout_favorie' voiture.id %}"
+                      aria-label="Ajouter aux favoris"
+                      class="hover:scale-110 transition-transform"
+                    >
+                      {% if voiture.favorie %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="red" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart">
+                          <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                      {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart">
+                          <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                      {% endif %}
+                    </a>
+                    <span class="text-sm text-gray-500">{{ voiture.nb_favoris }}</span>
+                  </div>
+                </div>
+
+                <p class="text-gray-600 text-sm sm:text-base">{{ voiture.description }}</p>
+
+                <hr class="my-1" />
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base">
+                  <span class="badge badge-primary badge-lg">{{ voiture.prix_par_jour }} TND / jour</span>
+                  <span class="badge badge-outline">{{ voiture.modele.boite }}</span>
+                  <span class="badge badge-outline">{{ voiture.modele.carburant }}</span>
+                  <span class="text-gray-500">Kilométrage : {{ voiture.kilometrage }} km</span>
+                  <span class="text-gray-500">Couleur : {{ voiture.couleur }}</span>
+                  {% if voiture.location_disponible %}
+                    <span class="badge badge-outline text-green-600 border-green-600">Disponible</span>
                   {% else %}
-                  <!-- Coeur vide si pas liké -->
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="lucide lucide-heart-icon"
-                    
-                  >
-                    <path
-                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
-                    />
-                  </svg>
-                  {% endif %} 
-                  
-                </a>
-                <p class="text-gray-400 ">{{voiture.nb_favoris}}</p>
+                    <span class="badge badge-outline text-red-600 border-red-600">Non disponible</span>
+                  {% endif %}
+                </div>
+
+                <div class="card-actions justify-end mt-2">
+                  <a href="{% url 'voiture:details_voiture' voiture.id %}" class="btn btn-primary btn-sm sm:btn-md w-full sm:w-auto">
+                    Réserver
+                  </a>
+                </div>
               </div>
             </div>
-
-            <!-- Description -->
-            <p class="text-gray-600 text-sm sm:text-base">{{ voiture.description }}</p>
-
-            <hr class="my-2">
-
-            <!-- Badges et infos -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base lg:text-lg">
-                <span class="badge badge-primary badge-lg">{{ voiture.prix_par_jour }} DT / jour</span>
-                <span class="badge badge-outline">{{ voiture.modele.boite }}</span>
-                <span class="badge badge-outline">{{ voiture.modele.carburant }}</span>
-                <span class="text-gray-500">Kilométrage : {{ voiture.kilometrage }} km</span>
-                <span class="text-gray-500 ml-2 sm:ml-4">Couleur : {{ voiture.couleur }}</span>
-                {% if voiture.location_disponible %}
-                    <span class="badge badge-outline text-green-600 border-green-600">Disponible</span>
-                {% else %}
-                    <span class="badge badge-outline text-red-600 border-red-600">Non disponible</span>
-                {% endif %}
-            </div>
-
-            <!-- Bouton Réserver -->
-            <div class="card-actions justify-end mt-2">
-                <a href="{% url 'voiture:details_voiture' voiture.id %}" class="btn btn-primary btn-sm sm:btn-md">Réserver</a>
-            </div>
+          {% endfor %}
         </div>
-    </div>
-    {% endfor %}
-</div>
-<div class="flex justify-center items-center mt-8 space-x-2">
 
-    <!-- Previous -->
-    {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}"
-           class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">
-           ← Précédent
-        </a>
-    {% endif %}
+        {% if page_obj.paginator.num_pages > 1 %}
+          <div class="flex flex-wrap justify-center items-center mt-8 gap-2">
+            {% if page_obj.has_previous %}
+              <a
+                href="?page={{ page_obj.previous_page_number }}{% if marque_id %}&marque={{ marque_id }}{% endif %}{% if modele_id %}&modele={{ modele_id }}{% endif %}"
+                class="btn btn-sm btn-outline"
+              >
+                ← Précédent
+              </a>
+            {% endif %}
 
-    <!-- Page Numbers -->
-    {% for num in page_obj.paginator.page_range %}
-        {% if page_obj.number == num %}
-            <span class="px-3 py-1 bg-blue-600 text-white rounded">
-                {{ num }}
-            </span>
-        {% else %}
-            <a href="?page={{ num }}"
-               class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">
-               {{ num }}
-            </a>
+            {% for num in page_obj.paginator.page_range %}
+              {% if page_obj.number == num %}
+                <span class="btn btn-sm btn-primary">{{ num }}</span>
+              {% else %}
+                <a
+                  href="?page={{ num }}{% if marque_id %}&marque={{ marque_id }}{% endif %}{% if modele_id %}&modele={{ modele_id }}{% endif %}"
+                  class="btn btn-sm btn-ghost"
+                >
+                  {{ num }}
+                </a>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <a
+                href="?page={{ page_obj.next_page_number }}{% if marque_id %}&marque={{ marque_id }}{% endif %}{% if modele_id %}&modele={{ modele_id }}{% endif %}"
+                class="btn btn-sm btn-outline"
+              >
+                Suivant →
+              </a>
+            {% endif %}
+          </div>
         {% endif %}
-    {% endfor %}
+      {% else %}
+        <div class="flex items-center justify-center gap-2 text-gray-500 py-12">
+          {% lucide "car" size=28 class="text-gray-400" %}
+          <span>Aucune voiture disponible.</span>
+        </div>
+      {% endif %}
+    </main>
 
-    <!-- Next -->
-    {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}"
-           class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">
-           Suivant →
-        </a>
-    {% endif %}
-
-</div>
-            {% else %}
-            <p class="text-center text-gray-500">Aucune voiture disponible.</p>
-        {% endif %}
-        
-       </div>
-    </div>
-</body>
+    <footer class="bg-slate-800 text-white text-center px-4 py-6 sm:py-8 mt-auto">
+      <p class="text-sm sm:text-base">&copy; 2026 Location de Voitures. Tous droits réservés.</p>
+    </footer>
+  </body>
 </html>

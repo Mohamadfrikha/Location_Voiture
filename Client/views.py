@@ -48,9 +48,7 @@ def CreateClient(request):
 
             if password != confirm_password:
                 messages.error(request, "Les mots de passe ne correspondent pas.")
-                return render(request, "client:client_create", {
-                    "message": "Passwords do not match"
-                })
+                return redirect("client:client_create")
             if date_naissance:
                 date_naissance = datetime.strptime(date_naissance, "%Y-%m-%d").date()
             if Client.objects.filter(telephone=telephone).exists():
@@ -104,39 +102,52 @@ def CreateClient(request):
 @csrf_exempt
 def verify_otp(request):
     token = request.GET.get('token')
-    client=verify_secure_token(token)
+    client = verify_secure_token(token)
     if not client:
         return redirect('voiture:accueil')
     if request.method == 'POST':
-        otp_code = request.POST.get('otp_code')
+        otp_code = request.POST.get('otp_code', '').strip()
         try:
             client = Client.objects.get(email=client.email)
-            if client.otp_code == otp_code and timezone.now() < client.otp_expires_at:
+            if (
+                client.otp_code == otp_code
+                and client.otp_expires_at
+                and timezone.now() < client.otp_expires_at
+            ):
                 client.otp_validated = True
                 client.is_active = True
                 client.save()
-                
+
                 Notification.objects.create(
-                    user=client,                      
+                    user=client,
                     sujet="Bienvenue sur notre site !",
-                    message="Bonjour {} ! Merci de vous être inscrit. 🎉".format(client)                     
+                    message=f"Bonjour {client} ! Merci de vous être inscrit. 🎉",
                 )
-                messages.success(request, "OTP code verified successfully. Your account is now active.")
-                login(request,client)
-                return redirect('voiture:accueil')   
+                messages.success(request, "Code OTP vérifié avec succès. Votre compte est maintenant actif.")
+                login(request, client)
+                return redirect('voiture:accueil')
             else:
                 return render(request, 'Client/verify_otp.html', {
-                    "message": "Invalid or expired OTP code"
+                    "error": "Code OTP invalide ou expiré.",
+                    "mask_email": maskEmail(client.email),
+                    "email": client.email,
+                    "token": token,
                 })
         except Client.DoesNotExist:
             return render(request, 'Client/verify_otp.html', {
-                "message": "Client not found"
+                "error": "Client introuvable.",
+                "token": token,
             })
-    return render(request, 'Client/verify_otp.html',{"message":"compte create avec success","mask_email":maskEmail(client.email),"email":client.email,"token":token})
+    return render(request, 'Client/verify_otp.html', {
+        "mask_email": maskEmail(client.email),
+        "email": client.email,
+        "token": token,
+    })
+
+
 @csrf_exempt
 def renvoyer_otp(request):
-    
-    if request.method == 'POST':  
+    if request.method == 'POST':
         email = request.POST.get('email')
         try:
             client = Client.objects.get(email=email)
@@ -146,22 +157,26 @@ def renvoyer_otp(request):
                 client.otp_expires_at = timezone.now() + timedelta(minutes=15)
                 client.save()
                 TOKEN = generate_secure_token(client)
-                send_mail(
+                html_content = render_to_string("Client/email/otp_email.html", {
+                    "user": client,
+                    "otp": otp,
+                })
+                email_envoi = EmailMultiAlternatives(
                     subject='Votre nouveau code de vérification',
-                    message=f'Bonjour {client.nom} {client.prenom} ,\n\nVotre nouveau code OTP est : {otp} ',
-                    from_email='mohamedfrikha65@gmail.com',
-                    recipient_list=[client.email],
-                    fail_silently=False,
+                    body=f'Bonjour {client.nom} {client.prenom},\n\nVotre nouveau code OTP est : {otp}',
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[client.email],
                 )
-                base_url = reverse("client:verify_otp")  # هذا يرجع /clients/verify-otp/
-                query_string = urlencode({"token": TOKEN})  # يحول dict لـ token=...
-                url = f"{base_url}?{query_string}"
-                return redirect(url)
+                email_envoi.attach_alternative(html_content, "text/html")
+                email_envoi.send()
+                base_url = reverse("client:verify_otp")
+                query_string = urlencode({"token": TOKEN})
+                return redirect(f"{base_url}?{query_string}")
         except Client.DoesNotExist:
-            return render(request, 'clinet:verify_otp', {
-                "message": "Client not found"
+            return render(request, 'Client/verify_otp.html', {
+                "error": "Client introuvable.",
             })
-    return render(request, 'client:verify_otp.html')
+    return redirect('client:client_login')
 def login_client(request):
     if request.method == "POST":
         email = request.POST['email']

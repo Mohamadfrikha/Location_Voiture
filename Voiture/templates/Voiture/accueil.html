@@ -1,141 +1,121 @@
-{% extends "Voiture/layout.html" %} 
-{% block title %}Accueil - Ma Bibliothèque{%endblock %} 
-{% load lucide %} 
+{% extends "Voiture/layout.html" %}
+{% block title %}Accueil - Location de Voitures{% endblock %}
+{% load lucide %}
 {% block content %}
-<div data-theme="silk" class="container mx-auto px-4 py-8 bg-white">
-  <h1 class="text-3xl font-bold mb-6 text-center">Nos Voitures Disponibles</h1>
-  <!-- JSON pour JS -->
+<div data-theme="silk" class="container mx-auto bg-white">
+  <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-center">
+    Nos Voitures Disponibles
+  </h2>
+
   {% if page_obj %}
-  <div
-    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 mx-auto bg-white"
-  >
-    {% for voiture in page_obj %}
-    <div class="card bg-base-100 w-full shadow-sm gap-4">
-      <figure class="h-50">
-        <img src="{{ voiture.image.url }}" alt="Shoes" />
-      </figure>
-      <div class="card-body">
-        <h2 class="card-title">
-          {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} ({{voiture.modele.annee }})
-          <div class="badge badge-primary">{{ voiture.couleur }}</div>
-        </h2>
-        <p>{{ voiture.description }}</p>
-        <hr />
-        <div class="card-actions justify-end">
-          <table class="table table-compact w-full">
-            <tbody>
-              <tr class="flex gap-2">
-                <td class="badge badge-outline">
-                  ${{ voiture.prix_par_jour }}
-                </td>
-                <td class="badge badge-outline">
-                  {{ voiture.kilometrage }} km
-                </td>
-                <td class="badge badge-outline">
-                  {{ voiture.prix_par_jour|floatformat:2 }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <td>
-            <div class="flex justify-between items-center w-full mt-2">
-              <div class="flex gap-2 items-center" >
-                <a href="{% url 'favori:ajout_favorie' voiture.id %}">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mx-auto">
+      {% for voiture in page_obj %}
+        <div class="card bg-base-100 w-full shadow-md hover:shadow-lg transition-shadow border border-base-200 overflow-hidden">
+          <figure class="h-52 sm:h-56 bg-base-200 overflow-hidden">
+            {% if voiture.image %}
+              <img
+                src="{{ voiture.image.url }}"
+                alt="{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}"
+                class="w-full h-full object-cover"
+              />
+            {% endif %}
+          </figure>
+          <div class="card-body p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="card-title text-lg sm:text-xl leading-snug">
+                {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} ({{ voiture.modele.annee }})
+              </h3>
+              <span class="badge badge-primary badge-sm shrink-0">{{ voiture.couleur }}</span>
+            </div>
+
+            <p class="text-sm text-gray-600 line-clamp-2">{{ voiture.description }}</p>
+
+            <div class="flex flex-wrap gap-2 mt-1">
+              <span class="badge badge-outline badge-primary font-semibold">
+                {{ voiture.prix_par_jour|floatformat:2 }} TND / jour
+              </span>
+              <span class="badge badge-outline">
+                {{ voiture.kilometrage }} km
+              </span>
+              <span class="badge badge-ghost">
+                {{ voiture.modele.carburant }}
+              </span>
+            </div>
+
+            <div class="divider my-1"></div>
+
+            <div class="flex justify-between items-center w-full">
+              <div class="flex gap-1.5 items-center">
+                <a
+                  href="{% url 'favori:ajout_favorie' voiture.id %}"
+                  aria-label="Ajouter aux favoris"
+                  class="hover:scale-110 transition-transform"
+                >
                   {% if voiture.favorie %}
-                  <!-- Coeur rempli si user a liké -->
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="red"
-                    stroke="red"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="lucide lucide-heart-icon"
-                  >
-                    <path
-                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
-                    />
-                  </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="red" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart">
+                      <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                    </svg>
                   {% else %}
-                  <!-- Coeur vide si pas liké -->
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="lucide lucide-heart-icon"
-                    
-                  >
-                    <path
-                      d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
-                    />
-                  </svg>
-                  {% endif %} 
-                  
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart">
+                      <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                    </svg>
+                  {% endif %}
                 </a>
-                <p class="text-gray-400 ">{{voiture.nb_favoris}}</p>
+                <span class="text-sm text-gray-500">{{ voiture.nb_favoris }}</span>
               </div>
 
               <a
                 href="{% url 'voiture:details_voiture' voiture.id %}"
-                class="btn btn-sm btn-primary "
-                >Réserver</a
+                class="btn btn-sm btn-primary"
               >
+                Réserver
+              </a>
             </div>
-          </td>
+          </div>
         </div>
-      </div>
+      {% endfor %}
     </div>
-    {% endfor %}
-  </div>
-  <div class="flex justify-center items-center mt-8 space-x-2">
-    <!-- Previous -->
-    {% if page_obj.has_previous %}
-    <a
-      href="?page={{ page_obj.previous_page_number }}"
-      class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-    >
-      ← Précédent
-    </a>
-    {% endif %}
 
-    <!-- Page Numbers -->
-    {% for num in page_obj.paginator.page_range %} 
-    {% if page_obj.number == num%}
-    <span class="px-3 py-1 bg-blue-600 text-white rounded"> {{ num }} </span>
-    {% else %}
-    <a
-      href="?page={{ num }}"
-      class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-    >
-      {{ num }}
-    </a>
-    {% endif %} {% endfor %}
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="flex flex-wrap justify-center items-center mt-8 gap-2">
+        {% if page_obj.has_previous %}
+          <a
+            href="?page={{ page_obj.previous_page_number }}{% if sort_by %}&marque={{ sort_by }}{% endif %}{% if modele_id %}&modele={{ modele_id }}{% endif %}"
+            class="btn btn-sm btn-outline"
+          >
+            ← Précédent
+          </a>
+        {% endif %}
 
-    <!-- Next -->
-    {% if page_obj.has_next %}
-    <a
-      href="?page={{ page_obj.next_page_number }}"
-      class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-    >
-      Suivant →
-    </a>
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span class="btn btn-sm btn-primary">{{ num }}</span>
+          {% else %}
+            <a
+              href="?page={{ num }}{% if sort_by %}&marque={{ sort_by }}{% endif %}{% if modele_id %}&modele={{ modele_id }}{% endif %}"
+              class="btn btn-sm btn-ghost"
+            >
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a
+            href="?page={{ page_obj.next_page_number }}{% if sort_by %}&marque={{ sort_by }}{% endif %}{% if modele_id %}&modele={{ modele_id }}{% endif %}"
+            class="btn btn-sm btn-outline"
+          >
+            Suivant →
+          </a>
+        {% endif %}
+      </div>
     {% endif %}
-  </div>
   {% else %}
-  <div class="flex items-center space-x-2 text-gray-500 justify-center py-10">
-    {% lucide "car" size=32 class="text-gray-400" %} {% lucide "slash" size=20 class="text-red-500" %}
-    <span>Aucune voiture disponible</span>
-  </div>
+    <div class="flex items-center gap-2 text-gray-500 justify-center py-12">
+      {% lucide "car" size=32 class="text-gray-400" %}
+      <span>Aucune voiture disponible pour le moment.</span>
+    </div>
   {% endif %}
-
-  
-  
 </div>
 {% endblock %}

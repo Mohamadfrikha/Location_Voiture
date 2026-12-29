@@ -1,13 +1,27 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Payment Cancelled</title>
-</head>
-<body>
-<h1>Payment Cancelled</h1>
-<p>Your payment was cancelled. Please try again if you wish to complete the purchase.</p>
-<a href="/">Go to Homepage</a>
-</body>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paiement annulé - Location de Voitures</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" />
+  </head>
+  <body data-theme="silk" class="min-h-screen flex items-center justify-center bg-base-100 px-4">
+    <div class="card bg-white shadow-xl border border-base-200 w-full max-w-md text-center">
+      <div class="card-body p-6 sm:p-8 space-y-4">
+        <h1 class="text-2xl sm:text-3xl font-bold text-error">Paiement annulé</h1>
+        <p class="text-gray-600">
+          Votre paiement a été annulé. Vous pouvez réessayer à tout moment pour finaliser votre réservation.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <a href="{% url 'location:mes_locations' %}" class="btn btn-outline">Mes locations</a>
+          <a href="{% url 'voiture:accueil' %}" class="btn btn-primary">Retour à l'accueil</a>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>

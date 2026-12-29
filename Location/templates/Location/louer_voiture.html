@@ -1,52 +1,83 @@
 {% load static %}
 {% load lucide %}
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Location de Voitures{% endblock %}</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Louer une voiture - Location de Voitures</title>
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  </head>
+  <body data-theme="silk" class="min-h-screen flex flex-col bg-base-100">
+    {% include "Voiture/navbar.html" %}
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-</head>
-<body data-theme="silk">
-  <div class="min-h-screen flex items-center justify-center bg-base-100 px-4">
-<div class="w-full max-w-90 mx-auto bg-white p-6 rounded-lg shadow-md mt-10">
-  <h2 class="text-2xl font-bold mb-6 text-center">Louer une voiture</h2>
+    <main class="flex-1 flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-md bg-white p-6 sm:p-8 rounded-2xl shadow-xl border border-base-200">
+        <h2 class="text-2xl font-bold mb-2 text-center">Louer une voiture</h2>
+        <p class="text-sm text-gray-500 text-center mb-6">
+          {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} ({{ voiture.modele.annee }}) — {{ voiture.prix_par_jour }} TND / jour
+        </p>
 
-  <form method="POST" action="{% url 'location:louer_voiture' voiture.id %}" class="space-y-4">
-    {% csrf_token %}
-    
-    <div>
-  <label class="label font-medium">Date de début</label>
-  <input id="date_debut" type="text" name="date_debut" class="input input-bordered w-full" placeholder="jj/mm/yy "required>
-</div>
+        <form method="POST" action="{% url 'location:louer_voiture' voiture.id %}" class="space-y-4">
+          {% csrf_token %}
 
-<div>
-  <label class="label font-medium">Date de fin</label>
-  <input id="date_fin" type="text" name="date_fin" class="input input-bordered w-full" placeholder="jj/mm/yy "required>
-</div>
+          <div>
+            <label for="date_debut" class="label font-medium">Date de début</label>
+            <input
+              id="date_debut"
+              type="text"
+              name="date_debut"
+              class="input input-bordered w-full"
+              placeholder="AAAA-MM-JJ"
+              required
+            />
+          </div>
 
-    <!-- Bouton -->
-    <button type="submit" class="btn btn-primary w-full mt-4">Réserver</button>
-  </form>
-</div></div>
-<script>
-  const disabledDates = {{ dates_reservees|safe }};
+          <div>
+            <label for="date_fin" class="label font-medium">Date de fin</label>
+            <input
+              id="date_fin"
+              type="text"
+              name="date_fin"
+              class="input input-bordered w-full"
+              placeholder="AAAA-MM-JJ"
+              required
+            />
+          </div>
 
-  flatpickr("#date_debut", {
-    minDate: "today",
-    disable: disabledDates
-  });
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="{% url 'voiture:details_voiture' voiture.id %}" class="btn btn-outline flex-1">
+              Annuler
+            </a>
+            <button type="submit" class="btn btn-primary flex-1">
+              Réserver
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
 
-  flatpickr("#date_fin", {
-    minDate: "today",
-    disable: disabledDates
-  });
-</script>
-<body>
+    <footer class="bg-slate-800 text-white text-center px-4 py-6 mt-auto">
+      <p class="text-sm">&copy; 2026 Location de Voitures. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+      const disabledDates = {{ dates_reservees|safe }};
+
+      flatpickr("#date_debut", {
+        minDate: "today",
+        disable: disabledDates
+      });
+
+      flatpickr("#date_fin", {
+        minDate: "today",
+        disable: disabledDates
+      });
+    </script>
+  </body>
 </html>
