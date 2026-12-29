@@ -13,50 +13,8 @@
 <div class="absolute inset-0 bg-black/35"></div>
 
 <nav class="navbar bg-base-100/85 backdrop-blur-md shadow-sm relative z-40 px-2 sm:px-4">
-  <!-- Navbar Start: Mobile menu + Logo -->
-  <div class="navbar-start gap-1">
-    <!-- Hamburger menu (mobile only) -->
-    <div class="dropdown lg:hidden">
-      <div tabindex="0" role="button" class="btn btn-ghost btn-circle" aria-label="Menu">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </div>
-      <ul
-        tabindex="0"
-        class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-56 p-2 shadow-lg border border-base-200"
-      >
-        <li>
-          <a href="{% url 'voiture:accueil' %}" class="font-medium">Accueil</a>
-        </li>
-        <li>
-          <a href="{% url 'voiture:voitures' %}" class="font-medium">Voitures</a>
-        </li>
-        <li>
-          <a href="{% url 'location:mes_locations' %}" class="font-medium">Mes locations</a>
-        </li>
-        <li>
-          <a href="{% url 'favori:voiture_favoris' %}" class="font-medium">Mes favoris</a>
-        </li>
-        <div class="divider my-1"></div>
-        {% if user.is_authenticated %}
-          <li class="menu-title text-xs">
-            {{ user.nom }} {{ user.prenom }}
-          </li>
-          {% if user.is_staff %}
-            <li><a href="{% url 'admin:index' %}">Administration</a></li>
-          {% endif %}
-          <li>
-            <a href="{% url 'client:client_logout' %}" class="text-error">Déconnexion</a>
-          </li>
-        {% else %}
-          <li><a href="{% url 'client:client_login' %}">Connexion</a></li>
-          <li><a href="{% url 'client:client_create' %}" class="text-primary font-semibold">Inscription</a></li>
-        {% endif %}
-      </ul>
-    </div>
-
-    <!-- Logo -->
+  <!-- Navbar Start: Logo -->
+  <div class="navbar-start">
     <a class="flex items-center gap-2 shrink-0" href="{% url 'voiture:accueil' %}">
       <img
         src="{% static 'images/logo.png' %}"
@@ -70,24 +28,27 @@
   <div class="navbar-center hidden lg:flex">
     <ul class="menu menu-horizontal px-1 gap-2 text-base font-medium">
       <li>
-        <a href="{% url 'voiture:accueil' %}" class="text-gray-800 hover:text-primary transition-colors">
-          Accueil
+        <a href="{% url 'voiture:accueil' %}" class="text-gray-800 hover:text-primary transition-colors flex items-center gap-1.5">
+          {% lucide "home" size=18 %}
+          <span>Accueil</span>
         </a>
       </li>
       <li>
-        <a href="{% url 'voiture:voitures' %}" class="text-gray-800 hover:text-primary transition-colors">
-          Voitures
+        <a href="{% url 'voiture:voitures' %}" class="text-gray-800 hover:text-primary transition-colors flex items-center gap-1.5">
+          {% lucide "car" size=18 %}
+          <span>Voitures</span>
         </a>
       </li>
       <li>
-        <a href="{% url 'location:mes_locations' %}" class="text-gray-800 hover:text-primary transition-colors">
-          Mes locations
+        <a href="{% url 'location:mes_locations' %}" class="text-gray-800 hover:text-primary transition-colors flex items-center gap-1.5">
+          {% lucide "calendar-check" size=18 %}
+          <span>Mes locations</span>
         </a>
       </li>
     </ul>
   </div>
 
-  <!-- Navbar End: Favoris, Notifications, Profile/Auth -->
+  <!-- Navbar End: Favoris, Notifications, and Menu on the RIGHT -->
   <div class="navbar-end gap-1 sm:gap-2">
     <!-- Favoris -->
     <div class="dropdown dropdown-end">
@@ -119,8 +80,9 @@
         <div class="card-body">
           <span class="font-bold text-center">{{ nb_favoris|default:0 }} Voiture{{ nb_favoris|pluralize }} favorite{{ nb_favoris|pluralize }}</span>
           <div class="card-actions">
-            <a href="{% url 'favori:voiture_favoris' %}" class="btn btn-primary btn-sm btn-block">
-              Voir mes favoris
+            <a href="{% url 'favori:voiture_favoris' %}" class="btn btn-primary btn-sm btn-block gap-1.5">
+              {% lucide "heart" size=16 %}
+              <span>Voir mes favoris</span>
             </a>
           </div>
         </div>
@@ -185,13 +147,19 @@
       </div>
     </div>
 
-    <!-- Profile / Auth (desktop) -->
     {% if user.is_authenticated %}
+      <!-- Authenticated: Avatar acts as the ONLY menu (always on the RIGHT) -->
       <div class="dropdown dropdown-end">
-        <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar" aria-label="Profil">
+        <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar" aria-label="Menu profil">
           <div class="w-9 h-9 rounded-full ring ring-primary/30 ring-offset-1 overflow-hidden flex items-center justify-center bg-primary/10 text-primary font-bold">
             {% if user.photo %}
-              <img alt="{{ user.nom }} {{ user.prenom }}" src="{{ user.photo.url }}" class="w-full h-full object-cover" />
+              <img
+                alt="{{ user.nom }} {{ user.prenom }}"
+                src="{{ user.photo.url }}"
+                class="w-full h-full object-cover"
+                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              />
+              <span class="hidden text-sm uppercase">{{ user.prenom|slice:":1" }}{{ user.nom|slice:":1" }}</span>
             {% else %}
               <span class="text-sm uppercase">{{ user.prenom|slice:":1" }}{{ user.nom|slice:":1" }}</span>
             {% endif %}
@@ -199,33 +167,119 @@
         </div>
         <ul
           tabindex="0"
-          class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-52 p-2 shadow-lg border border-base-200"
+          class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-56 p-2 shadow-lg border border-base-200"
         >
-          <li class="px-3 py-1.5 text-sm font-semibold text-gray-800 border-b border-base-200 mb-1">
-            {{ user.nom }} {{ user.prenom }}
+          <li class="px-3 py-1.5 text-sm font-semibold text-gray-800 border-b border-base-200 mb-1 flex flex-row items-center gap-2">
+            {% lucide "user" size=16 class="text-primary shrink-0" %}
+            <span class="truncate">{{ user.nom }} {{ user.prenom }}</span>
           </li>
-          <li><a href="{% url 'location:mes_locations' %}">Mes locations</a></li>
-          <li><a href="{% url 'favori:voiture_favoris' %}">Mes favoris</a></li>
+          <li>
+            <a href="{% url 'voiture:accueil' %}" class="flex items-center gap-2">
+              {% lucide "home" size=16 %}
+              <span>Accueil</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'voiture:voitures' %}" class="flex items-center gap-2">
+              {% lucide "car" size=16 %}
+              <span>Voitures</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'location:mes_locations' %}" class="flex items-center gap-2">
+              {% lucide "calendar-check" size=16 %}
+              <span>Mes locations</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'favori:voiture_favoris' %}" class="flex items-center gap-2">
+              {% lucide "heart" size=16 %}
+              <span>Mes favoris</span>
+            </a>
+          </li>
           {% if user.is_staff %}
-            <li><a href="{% url 'admin:index' %}">Administration</a></li>
+            <li>
+              <a href="{% url 'admin:index' %}" class="flex items-center gap-2">
+                {% lucide "shield" size=16 %}
+                <span>Administration</span>
+              </a>
+            </li>
           {% endif %}
-          <li><a href="{% url 'client:client_logout' %}" class="text-error">Déconnexion</a></li>
+          <div class="divider my-1"></div>
+          <li>
+            <a href="{% url 'client:client_logout' %}" class="text-error flex items-center gap-2">
+              {% lucide "log-out" size=16 %}
+              <span>Déconnexion</span>
+            </a>
+          </li>
         </ul>
       </div>
     {% else %}
-      <div class="hidden sm:flex items-center gap-2">
+      <!-- Not authenticated: Desktop auth buttons -->
+      <div class="hidden lg:flex items-center gap-2">
         <a
           href="{% url 'client:client_login' %}"
-          class="btn btn-ghost btn-sm text-gray-800 hover:text-primary"
+          class="btn btn-ghost btn-sm text-gray-800 hover:text-primary gap-1.5"
         >
-          Connexion
+          {% lucide "log-in" size=16 %}
+          <span>Connexion</span>
         </a>
         <a
           href="{% url 'client:client_create' %}"
-          class="btn btn-primary btn-sm"
+          class="btn btn-primary btn-sm gap-1.5"
         >
-          Inscription
+          {% lucide "user-plus" size=16 %}
+          <span>Inscription</span>
         </a>
+      </div>
+
+      <!-- Not authenticated: Hamburger menu on the RIGHT (mobile/tablet only) -->
+      <div class="dropdown dropdown-end lg:hidden">
+        <div tabindex="0" role="button" class="btn btn-ghost btn-circle" aria-label="Menu">
+          {% lucide "menu" size=22 %}
+        </div>
+        <ul
+          tabindex="0"
+          class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-56 p-2 shadow-lg border border-base-200"
+        >
+          <li>
+            <a href="{% url 'voiture:accueil' %}" class="flex items-center gap-2">
+              {% lucide "home" size=16 %}
+              <span>Accueil</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'voiture:voitures' %}" class="flex items-center gap-2">
+              {% lucide "car" size=16 %}
+              <span>Voitures</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'location:mes_locations' %}" class="flex items-center gap-2">
+              {% lucide "calendar-check" size=16 %}
+              <span>Mes locations</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'favori:voiture_favoris' %}" class="flex items-center gap-2">
+              {% lucide "heart" size=16 %}
+              <span>Mes favoris</span>
+            </a>
+          </li>
+          <div class="divider my-1"></div>
+          <li>
+            <a href="{% url 'client:client_login' %}" class="flex items-center gap-2">
+              {% lucide "log-in" size=16 %}
+              <span>Connexion</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'client:client_create' %}" class="text-primary font-semibold flex items-center gap-2">
+              {% lucide "user-plus" size=16 %}
+              <span>Inscription</span>
+            </a>
+          </li>
+        </ul>
       </div>
     {% endif %}
   </div>
