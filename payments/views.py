@@ -15,16 +15,24 @@ from django.template.loader import render_to_string
 @csrf_exempt
 def create_checkout_session(request, loc_id):
     loc = get_object_or_404(Location, id=loc_id)
-    
+    unit_amount = int(round(float(loc.montant_a_payer_usd) * 100))
+
+    if unit_amount < 50:
+        messages.error(
+            request,
+            "Le montant à payer doit être d'au moins 0,50 USD pour un paiement par carte Stripe.",
+        )
+        return redirect('location:mes_locations')
+
     session = stripe.checkout.Session.create(
         allowed_payment_method_types=['card'],
         line_items=[{
             'price_data': {
-                'currency': 'usd',  # ← changer ici
+                'currency': 'usd',
                 'product_data': {
                     'name': f'Location {loc.voiture}',
                 },
-                'unit_amount': int(loc.montant_a_payer_usd * 100),  # Stripe prend des cents
+                'unit_amount': unit_amount,
             },
             'quantity': 1,
         }],
