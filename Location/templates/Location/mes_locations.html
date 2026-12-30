@@ -16,6 +16,16 @@
     {% include "Voiture/navbar.html" %}
 
     <main data-theme="silk" class="flex-1 bg-white w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      {% if messages %}
+        <div class="space-y-2 mb-6">
+          {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} shadow-sm text-sm">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
       <h1 class="text-2xl sm:text-3xl font-bold mb-6 text-center">Mes Locations</h1>
 
       <div class="tabs tabs-box w-full">
