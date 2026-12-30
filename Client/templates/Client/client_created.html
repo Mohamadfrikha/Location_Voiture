@@ -68,6 +68,7 @@
 
         <!-- Form -->
         <form
+          id="signup-form"
           class="flex flex-col gap-4"
           method="POST"
           action="{% url 'client:client_create' %}"
@@ -290,8 +291,9 @@
               }
             });
           </script>
-          <button class="btn btn-primary w-full mt-2 text-lg" type="submit">
-            S’inscrire
+          <button id="signup-submit" class="btn btn-primary w-full mt-2 text-lg gap-2" type="submit">
+            <span id="signup-spinner" class="loading loading-spinner loading-sm hidden"></span>
+            <span id="signup-text">S’inscrire</span>
           </button>
         </form>
 
@@ -308,12 +310,34 @@
       </div>
     </div>
 
+    <!-- Full-screen loading overlay -->
+    <div
+      id="signup-overlay"
+      class="fixed inset-0 bg-[#F5F5F5]/35 backdrop-blur-[1px] z-50 hidden items-center justify-center"
+    >
+      <span class="loading loading-spinner loading-xl text-primary"></span>
+    </div>
+
     <script>
-  // Disparition automatique des toasts après 5 secondes
-  setTimeout(() => {
-    const toasts = document.querySelectorAll('#toast-container > div');
-    toasts.forEach(t => t.remove());
-  }, 5000);
-</script>
+      document.getElementById("signup-form").addEventListener("submit", function () {
+        if (!this.checkValidity()) return;
+        if (confirm.value !== password.value) return;
+        const btn = document.getElementById("signup-submit");
+        const spinner = document.getElementById("signup-spinner");
+        const text = document.getElementById("signup-text");
+        const overlay = document.getElementById("signup-overlay");
+        btn.disabled = true;
+        spinner.classList.remove("hidden");
+        text.textContent = "Inscription...";
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+      });
+
+      // Disparition automatique des toasts après 5 secondes
+      setTimeout(() => {
+        const toasts = document.querySelectorAll('#toast-container > div');
+        toasts.forEach(t => t.remove());
+      }, 5000);
+    </script>
   </body>
 </html>

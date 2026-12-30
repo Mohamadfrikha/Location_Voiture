@@ -1,6 +1,8 @@
-# 🚗 Location de Voitures (Django)
+# 🚗 Location de Voitures 
 
-Application web de location de voitures développée avec **Django 5**, **Tailwind CSS v4**, **DaisyUI v5**, **PostgreSQL**, **Stripe** et **Docker**.
+Application web de location de voitures développée avec **Django 5**, **Tailwind CSS v4**, **DaisyUI v5**, **PostgreSQL**, **Stripe**, **Cloudinary** et **Docker**.
+
+🌐 **Démo en ligne (déployée sur Render) :** [Accueil - Location de Voitures](https://location-voitures-kebs.onrender.com/)
 
 ## ✨ Fonctionnalités
 
@@ -68,11 +70,16 @@ DEFAULT_FROM_EMAIL=votre_email@gmail.com
 # Stripe
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_PUBLISHABLE_KEY=pk_test_...
+
+# Cloudinary (stockage des images)
+CLOUDINARY_CLOUD_NAME=votre_cloud_name
+CLOUDINARY_API_KEY=votre_api_key
+CLOUDINARY_API_SECRET=votre_api_secret
 ```
 
-## 🚀 Installation et lancement
+## 🚀 Installation et lancement (Docker)
 
-### Option 1 : Avec Docker Compose (Recommandé)
+Assurez-vous que **Docker Desktop** est démarré, puis lancez :
 
 ```bash
 # Construire et lancer les conteneurs (web + PostgreSQL)
@@ -88,27 +95,6 @@ docker compose exec web python manage.py createsuperuser
 
 L'application sera accessible sur : `http://localhost:8000`
 
-### Option 2 : En local (sans Docker)
-
-```bash
-# 1. Créer et activer l'environnement virtuel
-python -m venv myenv
-# Windows :
-myenv\Scripts\activate
-# Linux / macOS :
-source myenv/bin/activate
-
-# 2. Installer les dépendances Python
-pip install -r requirements.txt
-
-# 3. Configurer le fichier .env (avec POSTGRES_HOST=localhost)
-
-# 4. Lancer les migrations et le serveur
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
-
 ## 🔗 Routes principales
 
 | Route | Description |
@@ -122,6 +108,4 @@ python manage.py runserver
 | `/payments/...` | Paiement Stripe (succès / annulation) |
 | `/admin/` | Interface d'administration Django |
 
-## 📝 Licence
 
-Projet académique — Atelier Django.

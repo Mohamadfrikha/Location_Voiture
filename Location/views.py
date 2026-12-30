@@ -60,14 +60,17 @@ def louer_voiture(request,id_voiture):
                         "location": location,
                         "user": location.client
                     })
-                    emailEnvoi= EmailMultiAlternatives(
+                    emailEnvoi = EmailMultiAlternatives(
                         subject=f"Votre location pour {location.voiture} a été créée !",
                         body=f"Bonjour {location.client}, votre location a été créée avec succès.",
                         from_email=settings.DEFAULT_FROM_EMAIL,
                         to=[location.client.email]
                     )
                     emailEnvoi.attach_alternative(html_content, "text/html")
-                    emailEnvoi.send()
+                    try:
+                        emailEnvoi.send()
+                    except Exception as e:
+                        print(f"Erreur envoi email location #{location.id}: {e}")
                     Notification.objects.create(
                         user=location.client,
                         sujet="Votre location a été créée",

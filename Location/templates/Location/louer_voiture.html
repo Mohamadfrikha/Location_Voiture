@@ -23,7 +23,7 @@
           {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} ({{ voiture.modele.annee }}) — {{ voiture.prix_par_jour }} TND / jour
         </p>
 
-        <form method="POST" action="{% url 'location:louer_voiture' voiture.id %}" class="space-y-4">
+        <form id="louer-form" method="POST" action="{% url 'location:louer_voiture' voiture.id %}" class="space-y-4">
           {% csrf_token %}
 
           <div>
@@ -54,13 +54,22 @@
             <a href="{% url 'voiture:details_voiture' voiture.id %}" class="btn btn-outline flex-1">
               Annuler
             </a>
-            <button type="submit" class="btn btn-primary flex-1">
-              Réserver
+            <button id="louer-submit" type="submit" class="btn btn-primary flex-1 gap-2">
+              <span id="louer-spinner" class="loading loading-spinner loading-sm hidden"></span>
+              <span id="louer-text">Réserver</span>
             </button>
           </div>
         </form>
       </div>
     </main>
+
+    <!-- Full-screen loading overlay -->
+    <div
+      id="louer-overlay"
+      class="fixed inset-0 bg-[#F5F5F5]/35 backdrop-blur-[1px] z-50 hidden items-center justify-center"
+    >
+      <span class="loading loading-spinner loading-xl text-primary"></span>
+    </div>
 
     <footer class="bg-slate-800 text-white text-center px-4 py-6 mt-auto">
       <p class="text-sm">&copy; 2026 Location de Voitures. Tous droits réservés.</p>
@@ -77,6 +86,19 @@
       flatpickr("#date_fin", {
         minDate: "today",
         disable: disabledDates
+      });
+
+      document.getElementById("louer-form").addEventListener("submit", function (e) {
+        if (!this.checkValidity()) return;
+        const btn = document.getElementById("louer-submit");
+        const spinner = document.getElementById("louer-spinner");
+        const text = document.getElementById("louer-text");
+        const overlay = document.getElementById("louer-overlay");
+        btn.disabled = true;
+        spinner.classList.remove("hidden");
+        text.textContent = "Réservation...";
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
       });
     </script>
   </body>

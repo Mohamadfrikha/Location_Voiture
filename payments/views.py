@@ -17,7 +17,7 @@ def create_checkout_session(request, loc_id):
     loc = get_object_or_404(Location, id=loc_id)
     
     session = stripe.checkout.Session.create(
-        payment_method_types=['card'],
+        allowed_payment_method_types=['card'],
         line_items=[{
             'price_data': {
                 'currency': 'usd',  # ← changer ici
@@ -54,6 +54,7 @@ def stripe_success(request, id_loc):
     # Créer la notification
     Notification.objects.create(
         user=loc.client,
+        sujet=f"Paiement {montant_txt} réussi",
         message=f"Le paiement {montant_txt} pour la location {loc.voiture} a été effectué avec succès."
     )
 
@@ -66,7 +67,10 @@ def stripe_success(request, id_loc):
         to=[loc.client.email],
     )
     email.attach_alternative(html_content, "text/html")
-    email.send()
+    try:
+        email.send()
+    except Exception as e:
+        print(f"Erreur envoi email paiement location #{loc.id}: {e}")
 
     # Message flash
     messages.success(request, f"Votre paiement {montant_txt} a été effectué avec succès !")
