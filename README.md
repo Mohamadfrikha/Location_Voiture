@@ -1,46 +1,46 @@
-# 🚗 Location de Voitures 
+# Car Rental Web App 
 
-Application web de location de voitures développée avec **Django 5**, **Tailwind CSS v4**, **DaisyUI v5**, **PostgreSQL**, **Stripe**, **Cloudinary** et **Docker**.
+A responsive full-stack car rental web application built with **Django**, **Tailwind CSS v4**, **DaisyUI v5**, **PostgreSQL**, **Stripe**, **Cloudinary**, and **Docker**.
 
-🌐 **Démo en ligne (déployée sur Render) :** [Accueil - Location de Voitures](https://location-voitures-kebs.onrender.com/)
+🌐 **Live Demo (deployed on Render):** [Home - Car Rental](https://location-voitures-kebs.onrender.com/)
 
-## ✨ Fonctionnalités
+## Features
 
-- **Catalogue de véhicules** : liste des voitures disponibles avec pagination, recherche et filtrage par marque et modèle.
-- **Détails & galerie d'images** : carousel d'images interactif, caractéristiques techniques, tarifs (TND/jour) et périodes indisponibles.
-- **Authentification sécurisée** : inscription client (CIN, téléphone, email, mot de passe), vérification par **code OTP** envoyé par email et connexion/déconnexion.
-- **Favoris** : ajout et retrait de véhicules favoris avec compteur en temps réel dans la barre de navigation.
-- **Réservations & gestion des locations** : choix des dates via *Flatpickr* (désactivation des dates déjà réservées), suivi des demandes (*En attente*, *Acceptée*, *Refusée*), locations en cours et terminées.
-- **Notifications** : centre de notifications dans la navbar pour les utilisateurs connectés.
-- **Paiement en ligne** : intégration **Stripe** (paiement partiel ou complet).
-- **Interface responsive** : navigation adaptée mobile/tablette/desktop avec menu hamburger, grilles flexibles et composants DaisyUI.
-- **Déploiement** : prêt pour **Docker / Docker Compose**, **Gunicorn**, **WhiteNoise** et **Nginx**.
+- **Vehicle Catalog**: Browse available cars with pagination, search, and filtering by brand and model.
+- **Details & Image Gallery**: Interactive image carousel, vehicle specs, daily pricing (TND/day), and unavailable date ranges.
+- **Secure Authentication**: Customer registration (CIN, phone, email, password), email **OTP verification**, and login/logout.
+- **Favorites**: Add or remove favorite cars with a live counter in the navigation bar.
+- **Bookings & Rental Tracking**: Date selection with *Flatpickr* (automatically disabling already booked dates), request status tracking (*Pending*, *Accepted*, *Rejected*), active and completed rentals.
+- **Notifications**: Notification dropdown in the navbar for authenticated users.
+- **Online Payments**: **Stripe Checkout** integration supporting partial and full payments.
+- **Responsive UI**: Mobile, tablet, and desktop navigation with right-aligned avatar/hamburger menu and Lucide icons.
+- **Deployment Ready**: Configured for **Docker / Docker Compose**, **Gunicorn**, **WhiteNoise**, **Cloudinary**, and **Render**.
 
-## 🛠️ Stack Technique
+## Tech Stack
 
-| Couche | Technologie |
+| Layer | Technology |
 | --- | --- |
-| Backend | Python 3.12, Django >= 5.0 |
-| Base de données | PostgreSQL 16 |
+| Backend | Python 3.12, Django |
+| Database | PostgreSQL 16 |
 | Frontend | Tailwind CSS v4, DaisyUI v5, django-lucide, Flatpickr |
-| Paiement | Stripe |
-| Médias & Statiques | Pillow, WhiteNoise, Cloudinary (optionnel) |
-| Serveur & Conteneurisation | Gunicorn, Nginx, Docker, Docker Compose |
+| Payments | Stripe Checkout |
+| Media & Static Files | Pillow, Cloudinary, WhiteNoise |
+| Server & Deployment | Gunicorn, Nginx, Docker, Docker Compose, Render |
 
-## 📁 Structure du projet
+## Project Structure
 
 ```text
 Location_voiture_Deploy/
-├── Client/            # Comptes clients, authentification, OTP
-├── Favori/            # Gestion des voitures favorites + context processor
-├── Location/          # Réservations, suivi et emails de confirmation
-├── Location_Voiture/  # Configuration principale Django (settings, urls, wsgi)
-├── Notification/      # Notifications utilisateur + context processor
-├── payments/          # Intégration des paiements Stripe
-├── SecureToken/       # Gestion des jetons sécurisés (OTP)
-├── Voiture/           # Marques, modèles, voitures, galerie et vues publiques
-├── nginx/             # Configuration Nginx pour la production
-├── static/            # Fichiers statiques (CSS, images, vidéo header)
+├── Client/            # Customer accounts, authentication, OTP verification
+├── Favori/            # Favorite cars management + context processor
+├── Location/          # Bookings, tracking, and confirmation emails
+├── Location_Voiture/  # Main Django configuration (settings, urls, wsgi)
+├── Notification/      # User notifications + context processor
+├── payments/          # Stripe Checkout integration
+├── SecureToken/       # Secure tokens for OTP verification
+├── Voiture/           # Brands, models, cars, gallery, and public views
+├── nginx/             # Nginx config for production
+├── static/            # Static assets (CSS, images, header video)
 ├── docker-compose.yml
 ├── docker-compose.prod.yml
 ├── Dockerfile
@@ -48,64 +48,71 @@ Location_voiture_Deploy/
 └── requirements.txt
 ```
 
-## ⚙️ Variables d'environnement (`.env`)
+## Environment Variables (`.env`)
 
-Créez un fichier `.env` à la racine du projet :
+Create a `.env` file in the root directory:
 
 ```env
-SECRET_KEY=votre_cle_secrete_django
+SECRET_KEY=your_django_secret_key
 CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
 
-# Base de données PostgreSQL
+# PostgreSQL Database
 POSTGRES_DB=mydb
 POSTGRES_USER=myuser
 POSTGRES_PASSWORD=mypassword
 POSTGRES_HOST=db
 
-# Email (SMTP Gmail)
-EMAIL_HOST_USER=votre_email@gmail.com
-EMAIL_HOST_PASSWORD=votre_mot_de_passe_application
-DEFAULT_FROM_EMAIL=votre_email@gmail.com
+# Email (Gmail SMTP)
+EMAIL_HOST_USER=your_email@gmail.com
+EMAIL_HOST_PASSWORD=your_google_app_password
+DEFAULT_FROM_EMAIL=your_email@gmail.com
 
 # Stripe
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_PUBLISHABLE_KEY=pk_test_...
 
-# Cloudinary (stockage des images)
-CLOUDINARY_CLOUD_NAME=votre_cloud_name
-CLOUDINARY_API_KEY=votre_api_key
-CLOUDINARY_API_SECRET=votre_api_secret
+# Cloudinary (media storage)
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-## 🚀 Installation et lancement (Docker)
+## Installation & Running Locally (Docker)
 
-Assurez-vous que **Docker Desktop** est démarré, puis lancez :
+Make sure **Docker Desktop** is running, then execute:
 
 ```bash
-# Construire et lancer les conteneurs (web + PostgreSQL)
+# Build and start containers (web + PostgreSQL)
 docker compose up --build
 ```
 
-Appliquer les migrations et créer un superutilisateur dans un autre terminal :
+In a separate terminal, apply migrations and create a superuser:
 
 ```bash
 docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 ```
 
-L'application sera accessible sur : `http://localhost:8000`
+The application will be available at: `http://localhost:8000`
 
-## 🔗 Routes principales
+## Main Routes
 
 | Route | Description |
 | --- | --- |
-| `/` | Page d'accueil et recherche rapide |
-| `/voitures/` | Catalogue complet avec filtres marque/modèle |
-| `/voitures/<id>/` | Détails d'une voiture et galerie |
-| `/clients/...` | Connexion, inscription, vérification OTP, déconnexion |
-| `/locations/...` | Louer une voiture et suivre ses locations |
-| `/favori/...` | Gestion des voitures favorites |
-| `/payments/...` | Paiement Stripe (succès / annulation) |
-| `/admin/` | Interface d'administration Django |
+| `/` | Landing page and quick search |
+| `/voitures/` | Full catalog with brand/model filters |
+| `/<id>/` | Car details and image gallery |
+| `/clients/...` | Login, signup, OTP verification, logout |
+| `/locations/...` | Book a car and manage rentals |
+| `/favori/...` | Favorite cars management |
+| `/payments/...` | Stripe Checkout (success / cancel) |
+| `/admin/` | Django administration panel |
 
+## License
 
+Academic project — Django Workshop.
+
+## Author
+
+**Mohamed Frikha**  
+GitHub: [@Mohamadfrikha](https://github.com/Mohamadfrikha)
